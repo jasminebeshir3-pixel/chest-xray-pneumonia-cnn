@@ -1,0 +1,8 @@
+# Model B: VGG16 with ImageNet weights, base frozen, only the new classifier is trained.
+model: vgg16_frozen
+optimizer: adam
+lr: 0.001
+epochs: 15
+patience: 4
+dropout: 0.5
+pretrained_weights: imagenet   # set to null only for a quick offline smoke test

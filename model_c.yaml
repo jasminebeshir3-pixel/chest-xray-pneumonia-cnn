@@ -1,0 +1,12 @@
+# Model C: fine-tuned VGG16. Stage 1 trains the head with the base frozen (same as Model B),
+# stage 2 unfreezes block5 and trains again with a 100x smaller learning rate so the
+# ImageNet features are adjusted, not destroyed.
+model: vgg16_finetune
+optimizer: adam
+lr: 0.001
+epochs: 10
+finetune_lr: 0.00001
+finetune_epochs: 10
+patience: 4
+dropout: 0.5
+pretrained_weights: imagenet
