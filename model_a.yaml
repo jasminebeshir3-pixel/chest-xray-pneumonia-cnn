@@ -1,0 +1,11 @@
+# Model A: custom CNN from scratch. This is also the reference config for the tuning studies.
+model: custom_cnn
+optimizer: adam
+lr: 0.001
+epochs: 30
+patience: 5            # early stopping on val_loss
+base_filters: 32       # conv blocks have 32, 64, 128, 128 filters
+dropout: 0.5
+activation: relu
+batch_norm: false
+initializer: he_normal # He init fits ReLU, Glorot fits tanh/sigmoid
