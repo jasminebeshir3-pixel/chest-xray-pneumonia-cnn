@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from src.data import check_no_leakage, class_weights, load_image, load_split, parse_patient
+from src.data import check_no_leakage, class_weights, load_image, load_split, make_dataset, parse_patient
 
 SPLIT_CSV = Path(__file__).parents[1] / "data" / "split.csv"
 
@@ -46,6 +46,30 @@ def test_load_image_removes_colour(tmp_path):
     assert x.shape == (64, 64, 3)
     assert 0 <= x.min() and x.max() <= 1
     assert np.allclose(x[..., 0], x[..., 1]) and np.allclose(x[..., 1], x[..., 2])
+
+
+def fake_train_images(folder, n=4):
+    """n small grayscale JPEGs of different sizes (like the real data) and their rows of the split table."""
+    rows = []
+    for i in range(n):
+        Image.new("L", (120 + 20 * i, 100), color=40 * i).save(folder / f"img{i}.jpeg")
+        rows.append({"path": f"img{i}.jpeg", "label": i % 2, "split": "train"})
+    return pd.DataFrame(rows)
+
+
+def test_training_batches_are_ready_for_the_cnn(tmp_path):
+    df = fake_train_images(tmp_path)
+    x, y = next(iter(make_dataset(df, tmp_path, img_size=32, batch_size=4, shuffle=True, augment=True)))
+    assert x.shape == (4, 32, 32, 3) and y.shape == (4,)
+    assert x.numpy().min() >= 0 and x.numpy().max() <= 1  # augmentation keeps pixels in [0, 1]
+    assert sorted(y.numpy().tolist()) == [0, 0, 1, 1]  # shuffling moves images, it doesn't change labels
+
+
+def test_augmentation_outside_train_is_blocked(tmp_path):
+    for split in ["val", "test"]:
+        df = fake_train_images(tmp_path).assign(split=split)
+        with pytest.raises(ValueError):
+            make_dataset(df, tmp_path, augment=True)
 
 
 def test_class_weights_balance_the_classes():

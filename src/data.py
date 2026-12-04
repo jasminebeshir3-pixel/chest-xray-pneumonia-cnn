@@ -186,13 +186,46 @@ def load_arrays(df, data_dir=None, img_size=64):
     return X, df["label"].to_numpy(dtype=int)
 
 
+def save_augmentation_examples(df, path="experiments/augmentation_examples.png", n=5, data_dir=None, seed=42):
+    """Save n training X-rays (top row) and two random augmentations of each (rows below).
+
+    A visual check that the augmented images still look like real X-rays before the CNNs train on them.
+    """
+    import matplotlib.pyplot as plt  # only needed for this figure
+
+    rows = df[df["split"] == "train"].sample(n, random_state=seed)
+    x, y = next(iter(make_dataset(rows, data_dir, batch_size=n)))
+    aug = augmentation_layers(seed)
+    batches = [("original", x), ("augmented", aug(x, training=True)), ("augmented again", aug(x, training=True))]
+    fig, axes = plt.subplots(3, n, figsize=(2.6 * n, 8))
+    for r, (title, imgs) in enumerate(batches):
+        for c in range(n):
+            axes[r, c].imshow(imgs[c].numpy()[..., 0], cmap="gray", vmin=0, vmax=1)
+            axes[r, c].set_xticks([])
+            axes[r, c].set_yticks([])
+            if r == 0:
+                axes[r, c].set_title(CLASSES[int(y[c])], fontsize=10)
+        axes[r, 0].set_ylabel(title, fontsize=10)
+    fig.suptitle("Training-only augmentation: rotation about 10 degrees, zoom 10%, shift 5%, contrast 10%, no flip")
+    fig.tight_layout()
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=110)
+    print("saved", path)
+
+
 def main():
+    """Rebuild data/split.csv from the image folders, or with --augmentation-examples only save the augmentation figure."""
     parser = argparse.ArgumentParser(description="Index the dataset, remove duplicates and save the train/val/test split.")
     parser.add_argument("--data-dir", default=None)
     parser.add_argument("--out", default="data/split.csv")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--augmentation-examples", action="store_true",
+                        help="don't rebuild the split, only save experiments/augmentation_examples.png")
     args = parser.parse_args()
 
+    if args.augmentation_examples:
+        save_augmentation_examples(load_split(args.out), data_dir=args.data_dir, seed=args.seed)
+        return
     df = remove_duplicates(build_index(args.data_dir))
     df = make_split(df, seed=args.seed)
     df.to_csv(args.out, index=False)
