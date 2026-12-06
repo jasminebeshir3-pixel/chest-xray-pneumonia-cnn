@@ -1,7 +1,15 @@
-"""Metrics and plots for evaluating any model (baselines now, CNNs later).
+"""Metrics and plots for evaluating any model (baselines and CNNs).
 
 Owner: Evaluation and Deployment Engineer.
+
+Usage (from the repo root), after the models are trained and saved:
+    python -m src.evaluate models/checkpoints/model_a_seed42.keras models/checkpoints/model_b_seed42.keras
+
+Uses the validation set. --split test is only for the final model, once, at the very end.
 """
+import argparse
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, classification_report,
@@ -47,9 +55,47 @@ def plot_roc(curves, ax):
     ax.legend(loc="lower right")
 
 
+def main():
+    """Evaluate saved .keras models on one split: metrics table, one confusion matrix per model and one ROC plot."""
+    import pandas as pd
+    import tensorflow as tf
+
+    from src.data import load_split, make_dataset
+
+    parser = argparse.ArgumentParser(description="Evaluate saved models with the same metrics as the baselines.")
+    parser.add_argument("models", nargs="+", help="saved model files, e.g. models/checkpoints/model_a_seed42.keras")
+    parser.add_argument("--split", default="val", choices=["val", "test"], help="test only once, for the final model")
+    parser.add_argument("--out", default="experiments/evaluation")
+    args = parser.parse_args()
+
+    part = load_split()
+    part = part[part["split"] == args.split]
+    y_true = part["label"].to_numpy()
+    ds = make_dataset(part)  # same preprocessing as training, no shuffle, no augmentation
+    Path(args.out).mkdir(parents=True, exist_ok=True)
+
+    results, curves = {}, {}
+    fig, axes = plt.subplots(1, len(args.models), figsize=(5 * len(args.models), 4.5), squeeze=False)
+    for ax, path in zip(axes[0], args.models):
+        name = Path(path).stem
+        y_prob = tf.keras.models.load_model(path).predict(ds, verbose=0).ravel()
+        results[name] = compute_metrics(y_true, y_prob)
+        curves[name] = (y_true, y_prob)
+        plot_confusion(y_true, y_prob, f"{name} ({args.split})", ax)
+    fig.tight_layout()
+    fig.savefig(f"{args.out}/confusion_{args.split}.png", dpi=120)
+
+    fig, ax = plt.subplots(figsize=(6, 5))
+    plot_roc(curves, ax)
+    ax.set_title(f"ROC on the {args.split} set")
+    fig.tight_layout()
+    fig.savefig(f"{args.out}/roc_{args.split}.png", dpi=120)
+
+    table = pd.DataFrame(results).T.round(3)
+    table.to_csv(f"{args.out}/metrics_{args.split}.csv")
+    print(table[["accuracy", "recall_pneumonia", "recall_normal", "precision_pneumonia", "macro_f1", "roc_auc"]])
+    print("saved plots and metrics in", args.out)
+
+
 if __name__ == "__main__":
-    # quick self-check with a tiny hand-made example
-    m = compute_metrics([0, 0, 1, 1], [0.2, 0.6, 0.7, 0.9])
-    assert m["recall_pneumonia"] == 1.0 and m["recall_normal"] == 0.5 and m["roc_auc"] == 1.0
-    print("evaluate.py self-check passed:", {k: round(v, 3) for k, v in m.items()})
-    plt.close("all")
+    main()
