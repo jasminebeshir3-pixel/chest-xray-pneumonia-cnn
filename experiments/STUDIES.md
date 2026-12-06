@@ -10,9 +10,9 @@ Run on Kaggle (GPU T4) from a notebook cell, for example `!python -m src.train2 
 
 | Run | Command |
 |-----|---------|
-| Model A (Lara, Baseline and Analysis) | `python -m src.train --config configs/model_a.yaml --author lara` |
-| Model B (Jasmine, Model Architect) | `python -m src.train --config configs/model_b.yaml --author jasmine` |
-| Model C (Jasmine, Model Architect) | `python -m src.train --config configs/model_c.yaml --author jasmine` |
+| Model A (Lara, Baseline and Analysis) | `python -m src.train2 --config configs/model_a.yaml --author lara` |
+| Model B (Jasmine, Model Architect) | `python -m src.train2 --config configs/model_b.yaml --author jasmine` |
+| Model C (Jasmine, Model Architect) | `python -m src.train2 --config configs/model_c.yaml --author jasmine` |
 | Param check (Jasmine) | `python -m src.check_params` |
 | GradientTape step (Jasmine) | `python -m src.tape_step` |
 
