@@ -1,0 +1,4 @@
+,accuracy,recall_pneumonia,precision_pneumonia,f1_pneumonia,recall_normal,precision_normal,f1_normal,macro_f1,roc_auc
+model_a_seed42,0.927,0.939,0.96,0.949,0.895,0.845,0.869,0.909,0.97
+model_b_seed42,0.934,0.921,0.987,0.953,0.966,0.821,0.888,0.92,0.984
+model_c_seed42,0.959,0.948,0.995,0.971,0.987,0.876,0.929,0.95,0.993
