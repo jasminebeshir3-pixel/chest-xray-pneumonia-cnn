@@ -4,7 +4,7 @@ All runs start from `configs/model_a.yaml` (the reference) and change **one** th
 Every run is added to `experiments/runs.csv` automatically, its curves go to `experiments/curves/` and its full config to `experiments/configs/`.
 Models are picked on the validation set only. The test set is not used until the final model is chosen.
 
-Run on Kaggle (GPU T4) from a notebook cell, for example `!python -m src.train --config configs/model_a.yaml --author lara`.
+Run on Kaggle (GPU T4) from a notebook cell, for example `!python -m src.train2 --config configs/model_a.yaml --author lara`.
 
 ## Phase 3: three models training (owner in brackets)
 
