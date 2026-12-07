@@ -3,8 +3,8 @@
 Owner: Experimentation Engineer (log, curves, studies) and Tech Lead (entry point).
 
 Usage (from the repo root):
-    python -m src.train --config configs/model_a.yaml --author data_eng
-    python -m src.train --config configs/model_a.yaml --set lr=0.01 --run-id A_lr_0.01
+python -m src.train2 --config configs/model_a.yaml --author data_eng
+python -m src.train2 --config configs/model_a.yaml --set lr=0.01 --run-id A_lr_0.01
 
 --set changes one value of the config, which is how we do one-factor-at-a-time studies.
 The final merged config of every run is saved in experiments/configs/<run_id>.yaml.

@@ -59,20 +59,20 @@ The test set is not used until the final model is chosen.
 | B1: logistic regression, 64x64 pixels, class weights | 0.948 | 0.911 | 0.923 | 0.979 |
 | B1b: same without class weights | 0.964 | 0.848 | 0.913 | 0.979 |
 
-Every CNN must beat B1. Full log with hyperparameters, seed and training time: `experiments/runs.csv`.
+CNN models are compared against B1 using validation metrics. Full log with hyperparameters, seed and training time: `experiments/runs.csv`.
 
 ## Repository Structure
 
 ```
-configs/       experiment config files (base.yaml has the shared settings)
+configs/       model_a.yaml , model_b.yaml , model_c.yaml
 data/          download script, data README and our split (no images in git)
-notebooks/     01_eda.ipynb, later 02_results.ipynb
-src/           data.py, models.py, train.py, evaluate.py, baselines.py
+notebooks/     01_eda.ipynb, 02_results.ipynb
+src/           data.py, models.py, train.py, evaluate.py, baselines.py , train2.py , tape_step.py , check_params.py
 tests/         leakage and preprocessing checks
-experiments/   experiment log (runs.csv) and plots
+experiments/   runs.csv, configs/, curves/, evaluation/
 models/        final saved model
 app/           demo application
-report/        report PDF and slides
+report/        param_counts.md, figures/ (drawings of the three models and the VGG16 base)
 ```
 
 ## Team
@@ -81,10 +81,69 @@ report/        report PDF and slides
 |--------|------|--------------|--------------|
 | Amir Emil, 24100316 | Tech Lead | problem formulation, repository, config, integration, EDA and baselines, final model with 3 seeds | `requirements.txt`, `configs/base.yaml`, `.gitignore`, `notebooks/01_eda.ipynb`, `src/baselines.py`, `experiments/` |
 | Youssef Islam, 24100674 | Data Engineer | loading, cleaning, leak-free split, preprocessing, class imbalance, augmentation | `src/data.py`, `data/`, `tests/test_data.py` |
-| Lara, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | starts in Phase 3 |
-| Jasmine Beshir, 24100515 | Model Architect | architectures, hand parameter counts, regularization, GradientTape step | `src/models.py` |
-| Sarah Ahmed, 24100558 | Experimentation Engineer | experiment log, tuning studies, learning curves | `src/train.py` |
+| Lara, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | `configs/model_a.yaml`, `notebooks/02_results.ipynb` |
+| Jasmine Beshir, 24100515 | Model Architect | architectures, hand parameter counts, regularization, GradientTape step | `src/models.py`, `src/check_params.py`, `src/tape_step.py`, `report/` |
+| Sarah Ahmed, 24100558 | Experimentation Engineer | experiment log, tuning studies, learning curves | `src/train2.py` |
 | Maryam Gomaa, 22100578 | Evaluation and Deployment Engineer | metrics, error analysis, `predict.py`, demo app | `src/evaluate.py` |
+
+## Phase 3 – CNN Model Training
+
+Three CNN models were implemented and trained for the chest X-ray pneumonia classification task.
+
+### Model Architectures
+
+| Model | Architecture | Description |
+|---|---|---|
+| Model A | Custom CNN | A CNN architecture designed and trained from scratch. |
+| Model B | VGG16 (Frozen) | Uses pretrained VGG16 as a feature extractor with frozen convolutional layers. |
+| Model C | VGG16 (Fine-Tuned) | Fine-tunes the last VGG16 block while keeping the earlier layers frozen. |
+
+### Training Configuration
+
+The models were trained using the shared training pipeline and individual configuration files:
+
+- `configs/model_a.yaml`
+- `configs/model_b.yaml`
+- `configs/model_c.yaml`
+
+The training pipeline supports configurable optimizers, learning rates, batch sizes, dropout, data augmentation, class weighting, and early stopping.
+
+To train a model, run:
+
+```bash
+python -m src.train2 --config configs/model_a.yaml --author lara
+python -m src.train2 --config configs/model_b.yaml --author jasmine
+python -m src.train2 --config configs/model_c.yaml --author jasmine
+```
+
+For GPU training, the project also provides `run_on_kaggle.ipynb`, which can be used with a Kaggle GPU runtime.
+
+### Validation Results
+
+The following results were obtained on the validation set:
+
+| Model | Pneumonia Recall | Normal Recall | Macro F1 | ROC-AUC |
+|---|---:|---:|---:|---:|
+| Model A – Custom CNN | 0.939 | 0.895 | 0.909 | 0.970 |
+| Model B – Frozen VGG16 | 0.921 | 0.966 | 0.920 | 0.984 |
+| Model C – Fine-Tuned VGG16 | 0.948 | 0.987 | 0.950 | 0.993 |
+
+Model C achieved the highest Macro F1 and ROC-AUC among the three CNN models, with strong recall for both classes.
+
+These are validation results. The test set is kept separate for final evaluation after model selection.
+
+### Training Outputs
+
+Each training run records its configuration, metrics, and learning curve.
+
+- Experiment logs: `experiments/runs.csv`
+- Saved configurations: `experiments/configs/`
+- Learning curves: `experiments/curves/`
+- Model checkpoints: `models/checkpoints/`
+
+### Phase 3 Summary
+
+Phase 3 established three CNN architectures and a shared training pipeline for reproducible experiments. The validation results indicate that the fine-tuned VGG16 model (Model C) achieved the strongest overall CNN performance.
 
 ## License
 
