@@ -72,7 +72,7 @@ tests/         leakage and preprocessing checks
 experiments/   runs.csv, configs/, curves/, evaluation/
 models/        final saved model
 app/           demo application
-report/        param_counts.md , model_a.png , model_b.png , model_c.png , vgg16_base.png
+report/        param_counts.md, figures/ (drawings of the three models and the VGG16 base)
 ```
 
 ## Team
@@ -81,22 +81,11 @@ report/        param_counts.md , model_a.png , model_b.png , model_c.png , vgg16
 |--------|------|--------------|--------------|
 | Amir Emil, 24100316 | Tech Lead | problem formulation, repository, config, integration, EDA and baselines, final model with 3 seeds | `requirements.txt`, `configs/base.yaml`, `.gitignore`, `notebooks/01_eda.ipynb`, `src/baselines.py`, `experiments/` |
 | Youssef Islam, 24100674 | Data Engineer | loading, cleaning, leak-free split, preprocessing, class imbalance, augmentation | `src/data.py`, `data/`, `tests/test_data.py` |
-| Lara, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | starts in Phase 3 |
-| Jasmine Beshir, 24100515 | Model Architect | architectures, hand parameter counts, regularization, GradientTape step | `src/models.py` |
+| Lara, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | `configs/model_a.yaml`, `notebooks/02_results.ipynb` |
+| Jasmine Beshir, 24100515 | Model Architect | architectures, hand parameter counts, regularization, GradientTape step | `src/models.py`, `src/check_params.py`, `src/tape_step.py`, `report/` |
 | Sarah Ahmed, 24100558 | Experimentation Engineer | experiment log, tuning studies, learning curves | `src/train2.py` |
 | Maryam Gomaa, 22100578 | Evaluation and Deployment Engineer | metrics, error analysis, `predict.py`, demo app | `src/evaluate.py` |
 
-## License
-
-Kaggle lists "Other (specified in description)". The original Mendeley Data dataset [1] is released under CC BY 4.0, which permits academic use with attribution. This is an educational prototype for the AIE231 course, not a clinical diagnostic tool.
-
-## References
-
-[1] D. Kermany, K. Zhang, and M. Goldbaum, "Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images," Mendeley Data, V3, 2018. https://data.mendeley.com/datasets/rscbjbr9sj/3
-
-[2] D. S. Kermany et al., "Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning," Cell, vol. 172, no. 5, 2018. https://doi.org/10.1016/j.cell.2018.02.010
-
-[3] P. T. Mooney, "Chest X-Ray Images (Pneumonia)," Kaggle. https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
 ## Phase 3 – CNN Model Training
 
 Three CNN models were implemented and trained for the chest X-ray pneumonia classification task.
@@ -155,3 +144,15 @@ Each training run records its configuration, metrics, and learning curve.
 ### Phase 3 Summary
 
 Phase 3 established three CNN architectures and a shared training pipeline for reproducible experiments. The validation results indicate that the fine-tuned VGG16 model (Model C) achieved the strongest overall CNN performance.
+
+## License
+
+Kaggle lists "Other (specified in description)". The original Mendeley Data dataset [1] is released under CC BY 4.0, which permits academic use with attribution. This is an educational prototype for the AIE231 course, not a clinical diagnostic tool.
+
+## References
+
+[1] D. Kermany, K. Zhang, and M. Goldbaum, "Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images," Mendeley Data, V3, 2018. https://data.mendeley.com/datasets/rscbjbr9sj/3
+
+[2] D. S. Kermany et al., "Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning," Cell, vol. 172, no. 5, 2018. https://doi.org/10.1016/j.cell.2018.02.010
+
+[3] P. T. Mooney, "Chest X-Ray Images (Pneumonia)," Kaggle. https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
