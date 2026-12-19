@@ -1,0 +1,5 @@
+class,shape,images,wrong,error_rate
+NORMAL,like its own class,192,8,0.042
+NORMAL,like the other class,45,8,0.178
+PNEUMONIA,like its own class,463,3,0.006
+PNEUMONIA,like the other class,174,2,0.011
