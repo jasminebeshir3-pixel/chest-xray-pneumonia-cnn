@@ -145,6 +145,58 @@ Each training run records its configuration, metrics, and learning curve.
 
 Phase 3 established three CNN architectures and a shared training pipeline for reproducible experiments. The validation results indicate that the fine-tuned VGG16 model (Model C) achieved the strongest overall CNN performance.
 
+## Phase 4: Results Frozen
+
+Every choice in this phase was made on the validation set. The test set was used once, at the very end, for the final model and the baselines. All runs are in `experiments/runs.csv`, the write-up of each study in `experiments/STUDIES.md`, the comparison plots in `notebooks/02_results.ipynb` and the test results with the error analysis in `experiments/evaluation/error_analysis.md`.
+
+### What we tested (validation set)
+
+| Question | Runs | Answer |
+|---|---|---|
+| Learning rate | 0.01, 0.001, 0.0001 | 0.001. At 0.01 Model A predicts PNEUMONIA for everything, 0.0001 learns too slowly |
+| Batch size | 16, 32, 64 | No clear difference (within 0.011 macro-F1), kept 32 |
+| Optimizer | SGD, SGD + momentum, Adam | Adam (AUC 0.975 vs 0.922 with momentum and 0.811 with plain SGD) |
+| Number of filters | 16, 32, 64 | 32. Fewer or more filters are both worse |
+| Augmentation | on / off | Off scores higher (macro-F1 0.931 vs 0.912) but the model then relies more on the image shape, so we kept it on |
+| Class weights | on / off | They only move the balance between missed pneumonia and false alarms (AUC about the same), kept on |
+| Dropout, tanh, batch norm | one run each | Dropout makes no difference, tanh and batch norm are worse |
+| Frozen vs fine-tuned VGG16 | Model B vs Model C | Fine-tuning block5 adds 0.030 macro-F1 and 0.009 AUC |
+
+The Phase 3 reference was trained on the CPU, so it was trained again on the GPU (`A_ref_gpu`) to compare every Phase 4 run on the same hardware.
+
+### Final model
+
+**Model C** (VGG16 with block5 fine-tuned), trained with seed 42, with decision threshold **0.065**: the highest threshold that keeps pneumonia recall at 0.98 or more on the validation set. Trained again with seeds 1, 2 and 3 to check it is stable (validation, threshold 0.5): macro-F1 0.937 ± 0.014, ROC-AUC 0.993 ± 0.003, NORMAL recall 0.996 for every seed.
+
+### Test results (used once)
+
+874 test images (637 pneumonia, 237 normal) from patients that are in neither training nor validation.
+
+| Model | Threshold | Recall PNEUMONIA | Recall NORMAL | Macro-F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| B0: majority class | 0.5 | 1.000 | 0.000 | 0.422 | 0.500 |
+| B1: logistic regression | 0.5 | 0.948 | 0.907 | 0.922 | 0.981 |
+| B1: logistic regression | 0.182 (chosen on validation) | 0.984 | 0.848 | 0.931 | 0.981 |
+| Model C | 0.5 | 0.954 | 0.992 | 0.957 | 0.997 |
+| **Model C (final)** | **0.065 (chosen on validation)** | **0.992** | **0.932** | **0.969** | **0.997** |
+
+The final model misses 5 of 637 pneumonia cases and gives 16 false alarms out of 237 normal X-rays.
+
+### Limitations
+
+- The 21 test mistakes are mostly subtle viral pneumonia (the 5 missed cases) and normal X-rays that are hazy, oddly framed or have electrodes on them (false alarms).
+- The image-shape shortcut from the EDA is still there: wide NORMAL images get a false alarm 4 times as often as normal-shaped ones (17.8% vs 4.2%). All images come from one hospital and the test set has the same shortcut, so the test score is probably a bit optimistic.
+- Pediatric X-rays only, so it says nothing about adults. This is a course project, not a diagnostic tool.
+
+### How to reproduce
+
+```bash
+python -m src.train2 --config configs/model_a.yaml --set augment=false --run-id A_no_aug --author youssef   # any Phase 4 run, see experiments/STUDIES.md
+python -m src.train2 --config configs/model_c.yaml --seed 1 --author amir                                   # final model seeds 1, 2, 3
+python -m src.evaluate models/checkpoints/model_c_seed42.keras --baselines --target-recall 0.98 --split test # test set, once
+python -m pytest tests
+```
+
 ## License
 
 Kaggle lists "Other (specified in description)". The original Mendeley Data dataset [1] is released under CC BY 4.0, which permits academic use with attribution. This is an educational prototype for the AIE231 course, not a clinical diagnostic tool.
