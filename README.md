@@ -244,6 +244,10 @@ One prediction takes about 135 ms (reading, resizing and the model) on a laptop 
 
 Thresholds other than 0.5 were chosen on the validation set. Per-class precision, recall and F1 are in the report (Table XII).
 
+### Run the whole project on Google Colab
+
+`run_on_colab.ipynb` runs every phase from this repo on a free Colab GPU: dataset download, split and leakage check, tests, EDA, baselines, the three models, training, the threshold, the test set, the error analysis and predict.py. Open it with https://colab.research.google.com/github/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/blob/main/run_on_colab.ipynb, choose Runtime > Change runtime type > T4 GPU and run the cells in order.
+
 ### Report and slides
 
 - `report/AIE231_Final_Report.pdf` (and `.docx`): the final report in IEEE conference format.
