@@ -149,7 +149,8 @@ def main():
     log_run({
         "run_id": run_id, "author": args.author, "model": cfg["model"],
         "hyperparams": {k: cfg[k] for k in ["optimizer", "lr", "batch_size", "dropout", "augment",
-                                            "use_class_weights", "epochs"] if k in cfg},
+                                            "use_class_weights", "epochs", "base_filters", "activation",
+                                            "batch_norm", "initializer", "finetune_lr"] if k in cfg},
         "seed": cfg["seed"], "train_time_s": train_time, "params": trainable,
         "train_loss": train_loss, "val_loss": val_loss,
         **{f"train_{k}": v for k, v in train_m.items()},
