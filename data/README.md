@@ -38,3 +38,16 @@ then set the `CXR_DATA_DIR` variable to the folder it prints (the one that has `
 5. `check_no_leakage` stops with an error if a patient or a file is in two splits or the class ratio is off by more than 3 points.
 
 We don't use the official split because its validation folder has only 16 images, which is too small to pick models with.
+
+## The split we use (data/split.csv)
+
+5,856 images were found, 32 exact duplicates were removed, so 5,824 images of 3,117 patients are left.
+
+| Split | NORMAL | PNEUMONIA | Total | Patients |
+|-------|-------:|----------:|------:|---------:|
+| train | 1,105 | 2,972 | 4,077 | 2,185 |
+| val | 237 | 636 | 873 | 468 |
+| test | 237 | 637 | 874 | 464 |
+| all | 1,579 | 4,245 | 5,824 | 3,117 |
+
+The `path` column keeps the Kaggle folder name, so a file in `train/` can be in our test split. Use the `split` column, never the folder.

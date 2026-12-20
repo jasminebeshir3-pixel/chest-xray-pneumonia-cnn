@@ -48,6 +48,19 @@ def test_load_image_removes_colour(tmp_path):
     assert np.allclose(x[..., 0], x[..., 1]) and np.allclose(x[..., 1], x[..., 2])
 
 
+def test_load_image_handles_uploaded_pngs(tmp_path):
+    # predict.py and the demo get files from users, not only dataset JPEGs: a PNG with transparency
+    # and a 16-bit PNG must also come out as 3 equal channels in [0, 1]
+    Image.new("RGBA", (300, 200), (200, 30, 30, 128)).save(tmp_path / "rgba.png")
+    Image.fromarray(np.full((100, 120), 65535, dtype=np.uint16)).save(tmp_path / "16bit.png")
+    for name in ["rgba.png", "16bit.png"]:
+        x = load_image(str(tmp_path / name), img_size=64).numpy()
+        assert x.shape == (64, 64, 3)
+        assert 0 <= x.min() and x.max() <= 1
+        assert np.allclose(x[..., 0], x[..., 2])
+    assert load_image(str(tmp_path / "16bit.png"), img_size=64).numpy().max() == pytest.approx(1.0)  # white stays white
+
+
 def fake_train_images(folder, n=4):
     """n small grayscale JPEGs of different sizes (like the real data) and their rows of the split table."""
     rows = []

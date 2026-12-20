@@ -70,9 +70,9 @@ notebooks/     01_eda.ipynb, 02_results.ipynb
 src/           data.py, models.py, train.py, evaluate.py, baselines.py , train2.py , tape_step.py , check_params.py
 tests/         leakage and preprocessing checks
 experiments/   runs.csv, configs/, curves/, evaluation/
-models/        final saved model
-app/           demo application
-report/        param_counts.md, figures/ (drawings of the three models and the VGG16 base)
+models/        how to get the final model (the file itself is not in git)
+app/           demo application (Streamlit)
+report/        final report (.pdf, .docx), slides (.pptx), param_counts.md, figures/
 ```
 
 ## Team
@@ -80,11 +80,11 @@ report/        param_counts.md, figures/ (drawings of the three models and the V
 | Member | Role | Work package | Files so far |
 |--------|------|--------------|--------------|
 | Amir Emil, 24100316 | Tech Lead | problem formulation, repository, config, integration, EDA and baselines, final model with 3 seeds | `requirements.txt`, `configs/base.yaml`, `.gitignore`, `notebooks/01_eda.ipynb`, `src/baselines.py`, `experiments/` |
-| Youssef Islam, 24100674 | Data Engineer | loading, cleaning, leak-free split, preprocessing, class imbalance, augmentation | `src/data.py`, `data/`, `tests/test_data.py` |
-| Lara, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | `configs/model_a.yaml`, `notebooks/02_results.ipynb` |
+| Youssef Islam, 24100674 | Data Engineer | loading, cleaning, leak-free split, preprocessing, class imbalance, augmentation | `src/data.py`, `data/`, `tests/test_data.py`, `models/README.md` |
+| Lara Alkilany, 24100605 | Baseline and Analysis Engineer | trains Model A (custom CNN) and compares it with the baselines | `configs/model_a.yaml`, `notebooks/02_results.ipynb` |
 | Jasmine Beshir, 24100515 | Model Architect | architectures, hand parameter counts, regularization, GradientTape step | `src/models.py`, `src/check_params.py`, `src/tape_step.py`, `report/` |
-| Sarah Ahmed, 24100558 | Experimentation Engineer | experiment log, tuning studies, learning curves | `src/train2.py` |
-| Maryam Gomaa, 22100578 | Evaluation and Deployment Engineer | metrics, error analysis, `predict.py`, demo app | `src/evaluate.py` |
+| Sarah Ahmed, 24100558 | Experimentation Engineer | experiment log, tuning studies, learning curves | `src/train2.py`, `experiments/STUDIES.md`, `report/AIE231_Slides.pptx` |
+| Maryam Gomaa, 22100578 | Evaluation and Deployment Engineer | metrics, error analysis, `predict.py`, demo app | `src/evaluate.py`, `src/predict.py`, `app/app.py` |
 
 ## Phase 3 – CNN Model Training
 
@@ -196,6 +196,74 @@ python -m src.train2 --config configs/model_c.yaml --seed 1 --author amir       
 python -m src.evaluate models/checkpoints/model_c_seed42.keras --baselines --target-recall 0.98 --split test # test set, once
 python -m pytest tests
 ```
+
+## Phase 5: Delivery
+
+The project is finished. This phase adds the prediction script, the demo app, the final report and the slides.
+
+### Get the model file
+
+The final model (`model_c_seed42.keras`, 111 MB) is too big for git, so it is attached to the v1.0 release. Download it and put it in `models/checkpoints/`. `models/README.md` gives its SHA-256 hash and the command to train it again.
+
+### Predict from the command line
+
+```
+python -m src.predict path/to/xray1.jpeg path/to/xray2.png
+python -m src.predict --model some/other/model.keras path/to/xray.jpeg
+```
+
+For each file it prints the probability of pneumonia and the label at threshold 0.065, then the time per image. It uses the same `load_image` as training, so no other preprocessing file is needed. Only .jpeg, .jpg and .png files are accepted. Example on three test images:
+
+```
+person1494_bacteria_3901.jpeg: P(pneumonia) = 1.000 -> PNEUMONIA
+IM-0566-0001.jpeg: P(pneumonia) = 0.004 -> NORMAL
+person1184_virus_2019.jpeg: P(pneumonia) = 0.020 -> NORMAL
+```
+
+The last one is a viral pneumonia that the model misses (see the error analysis).
+
+### Demo app
+
+```
+streamlit run app/app.py
+```
+
+It opens in the browser (http://localhost:8501). Upload an X-ray and it shows the image, the probability, the label and a note that this is not a medical device. When the probability is between 0.065 and 0.5 it also says the model is unsure. Screenshots: `report/figures/demo_*.png`.
+
+### Speed and size
+
+One prediction takes about 135 ms (reading, resizing and the model) on a laptop CPU (Intel Core i7-13650HX, TensorFlow 2.21, no GPU), measured with `src/predict.py` on 20 test images, first call not counted. The model file is 116,389,848 bytes (111 MB).
+
+### Final results (test set, used once)
+
+| Model | Threshold | Accuracy | Recall PNEUMONIA | Recall NORMAL | Precision PNEUMONIA | Macro-F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| B0: majority class | 0.5 | 0.729 | 1.000 | 0.000 | 0.729 | 0.422 | 0.500 |
+| B1: logistic regression | 0.182 | 0.947 | 0.984 | 0.848 | 0.946 | 0.931 | 0.981 |
+| **Model C (final)** | **0.065** | **0.976** | **0.992** | **0.932** | **0.975** | **0.969** | **0.997** |
+
+Thresholds other than 0.5 were chosen on the validation set. Per-class precision, recall and F1 are in the report (Table XII).
+
+### Run the whole project on Google Colab
+
+`run_on_colab.ipynb` runs every phase from this repo on a free Colab GPU: dataset download, split and leakage check, tests, EDA, baselines, the three models, training, the threshold, the test set, the error analysis and predict.py. Open it with https://colab.research.google.com/github/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/blob/main/run_on_colab.ipynb, choose Runtime > Change runtime type > T4 GPU and run the cells in order.
+
+### Report and slides
+
+- `report/AIE231_Final_Report.pdf` (and `.docx`): the final report in IEEE conference format.
+- `report/AIE231_Slides.pptx`: the 10-minute presentation. The speaker notes say who presents each slide.
+
+### Project status
+
+| Phase | Status |
+|---|---|
+| 1. Topic settled: problem, task, dataset, metric, roles | done |
+| 2. Data and baselines: EDA, leak-free split, preprocessing, two baselines | done |
+| 3. Models training: three CNNs, hand parameter counts, experiment log | done |
+| 4. Results frozen: tuning, ablations, final model with 3 seeds, test set once, error analysis | done |
+| 5. Delivery: prediction script, demo, report, slides, v1.0 | done |
+
+The final commit is tagged `v1.0`.
 
 ## License
 
