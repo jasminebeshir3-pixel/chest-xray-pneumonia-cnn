@@ -1,0 +1,23 @@
+# Continuous integration: on every push (any branch) GitHub installs the pinned requirements on a clean
+# Ubuntu machine and runs all unit tests. The tests make their own tiny images and a tiny model,
+# so they need neither the dataset nor the 111 MB model file.
+name: tests
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"   # the version we trained and tested with
+          cache: pip
+      - name: Install the pinned requirements
+        run: pip install -r requirements.txt
+      - name: Run the tests
+        run: python -m pytest tests -v
