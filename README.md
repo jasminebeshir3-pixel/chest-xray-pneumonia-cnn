@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/actions/workflows/tests.yml/badge.svg)](https://github.com/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/actions/workflows/tests.yml)
 
+**Live demo:** https://chest-xray-pneumonia-aie231.streamlit.app (upload a chest X-ray, get the probability of pneumonia; not a medical device)
+
 ## Problem Statement
 
 A radiology department needs a screening tool that flags chest X-rays likely to show pneumonia so that a radiologist reviews them first. The model takes a chest X-ray image and outputs the probability of pneumonia (binary classification: `NORMAL` vs. `PNEUMONIA`). Because a missed pneumonia case (false negative) is far more costly than a false alarm, recall on the `PNEUMONIA` class is the primary metric, supported by macro-F1 and ROC-AUC.
@@ -231,6 +233,8 @@ streamlit run app/app.py
 ```
 
 It opens in the browser (http://localhost:8501). Upload an X-ray and it shows the image, the probability, the label and a note that this is not a medical device. When the probability is between 0.065 and 0.5 it also says the model is unsure. Screenshots: `report/figures/demo_*.png`.
+
+**Online:** the same app runs on Streamlit Community Cloud at https://chest-xray-pneumonia-aie231.streamlit.app. It is deployed from a fork of this repository ([Sayeh-01/chest-xray-pneumonia-cnn](https://github.com/Sayeh-01/chest-xray-pneumonia-cnn)), because Streamlit Community Cloud only deploys repositories where the account has admin rights; the fork has the same code. The server starts without the model file, so `app/app.py` downloads it once from the v1.0 release and checks its SHA-256. The free server sleeps when nobody uses it; the first visit after that takes a minute to wake up.
 
 ### Speed and size
 
