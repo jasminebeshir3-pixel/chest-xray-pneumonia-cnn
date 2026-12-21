@@ -1,5 +1,7 @@
 # Chest X-Ray Pneumonia Screening (AIE231)
 
+[![tests](https://github.com/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/actions/workflows/tests.yml/badge.svg)](https://github.com/jasminebeshir3-pixel/chest-xray-pneumonia-cnn/actions/workflows/tests.yml)
+
 ## Problem Statement
 
 A radiology department needs a screening tool that flags chest X-rays likely to show pneumonia so that a radiologist reviews them first. The model takes a chest X-ray image and outputs the probability of pneumonia (binary classification: `NORMAL` vs. `PNEUMONIA`). Because a missed pneumonia case (false negative) is far more costly than a false alarm, recall on the `PNEUMONIA` class is the primary metric, supported by macro-F1 and ROC-AUC.
@@ -32,7 +34,7 @@ CNN: a custom CNN built from scratch, then VGG16 transfer learning (frozen base)
 pip install -r requirements.txt
 python data/download_data.py      # then set CXR_DATA_DIR to the folder it prints
 python -m src.data                # rebuilds data/split.csv (already in the repo, same result with seed 42)
-python -m pytest tests            # leakage and preprocessing checks
+python -m pytest tests            # 17 tests; GitHub Actions also runs them on every push (.github/workflows/tests.yml)
 jupyter notebook notebooks/01_eda.ipynb
 python -m src.baselines           # trains both baselines and logs them in experiments/runs.csv
 ```
