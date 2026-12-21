@@ -18,6 +18,7 @@ from src.train import log_run, set_seed
 
 
 def main(config_path="configs/base.yaml"):
+    """Fit B0, B1 and B1b on the training images, evaluate them on validation, log them and save the plots."""
     with open(config_path) as f:
         cfg = yaml.safe_load(f)
     set_seed(cfg["seed"])
